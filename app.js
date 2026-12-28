@@ -1,8 +1,6 @@
 const $=selector=>document.querySelector(selector);
 const paths={
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
- tools:'M14 6a6 6 0 0 0-7 7l-5 5 4 4 5-5a6 6 0 0 0 7-7l-4 3-3-3 3-4Z',
- calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4M17 3v4M3 10h18M9 15l2 2 4-4',
  chat:'M21.5 11.75A9.5 9.5 0 0 1 7.6 20.2L2 22l1.7-5.45a9.5 9.5 0 1 1 17.8-4.8ZM8 7.5c-2 2 2 8 7 9l1.5-2-3-1.5-1 1a9 9 0 0 1-3-3l1-1-1.5-3Z',
  phone:'M22 17v3a2 2 0 0 1-2.2 2A20 20 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7l.7 3A2 2 0 0 1 9.2 9L8 10.2a16 16 0 0 0 5.8 5.8l1.3-1.3a2 2 0 0 1 2-.5l3.2.8A2 2 0 0 1 22 17Z',
  arrow:'M4 12h16m-7-7 7 7-7 7',
@@ -65,6 +63,14 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('click',event=>{if(!event.target.closest('header'))closeMenu()});
 $('nav').onclick=closeMenu;
 
+const mapToggle=$('.map-toggle');
+mapToggle.hidden=false;
+mapToggle.onclick=()=>{
+ const expanded=mapToggle.getAttribute('aria-expanded')!=='true';
+ mapToggle.setAttribute('aria-expanded',String(expanded));
+ mapToggle.querySelector('span').textContent=expanded?'Collapse map':'Expand map';
+ if(expanded)$('.location').scrollIntoView({block:'nearest'});
+};
 
 $('.scene-book').onclick=event=>enquire(event.currentTarget.value);
 function chooseService(event){
