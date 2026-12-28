@@ -234,6 +234,8 @@
  const visible=()=>active&&!document.hidden&&!modal.open&&!picker.open;
  function release(i,clip){
   players.delete(i);
+  clip.downloadController?.abort();
+  if(clip.src.startsWith('blob:'))URL.revokeObjectURL(clip.src);
   clip.pause();
   clip.remove();
   clip.removeAttribute('src');
@@ -251,9 +253,31 @@
   clip.setAttribute('muted','');
   clip.disablePictureInPicture=true;
   clip.preload='auto';
-  clip.src=repairs[i].dataset.video;
   players.set(i,clip);
+  const src=repairs[i].dataset.video;
+  clip.dataset.scene=src;
+  if(location.protocol==='file:')clip.src=src;
+  else bufferClip(i,clip,src);
   return clip
+ }
+ // Buffer a complete short clip to avoid range requests during replay.
+ async function bufferClip(i,clip,src){
+  const controller=new AbortController();
+  clip.downloadController=controller;
+  const timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+   const response=await fetch(src,{signal:controller.signal});
+   if(!response.ok)throw Error('Video unavailable');
+   const bytes=await response.blob();
+   if(players.get(i)!==clip)return;
+   clip.src=URL.createObjectURL(bytes)
+  }catch{
+   if(players.get(i)!==clip)return;
+   clip.src=src
+  }finally{
+   clearTimeout(timeout)
+  }
+  if(clip===film)syncFilm()
  }
  function prepareNeighbors(){
   if(!visible()||!enabled()||!film||film.readyState<3)return;
@@ -348,8 +372,12 @@
    prune()
   }
   const clip=film;
-  if(clip.paused)clip.play().catch(error=>{
-   if(clip===film&&visible()&&error.name!=='AbortError')clip.onerror?.()
+  if(clip.src&&clip.paused)clip.play().catch(error=>{
+   if(clip!==film||!visible()||error.name==='AbortError')return;
+   if(error.name==='NotAllowedError'){
+    document.addEventListener('pointerdown',resume,{once:true});
+    document.addEventListener('keydown',resume,{once:true})
+   }else clip.onerror?.()
   })
  }
  const choices=repairs.map((option,i)=>{
