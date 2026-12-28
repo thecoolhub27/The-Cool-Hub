@@ -79,102 +79,16 @@ document.querySelectorAll('a[href="#services"]').forEach(link=>{
 });
 $('.dismiss').onclick=()=>picker.close();
 
-// Use layout positions so a moving element never affects its own scroll progress.
-(()=>{
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const stacked=matchMedia('(max-width:820px)');
- const tracks=[];
- function track(selector,style,delay=0){
-  document.querySelectorAll(selector).forEach((el,i)=>{
-   el.classList.add('reveal',style);
-   tracks.push({el,delay:i*delay})
-  })
- }
- track('.portrait','open-photo');
- track('.story>div:last-child','from-right');
- track('#why>.eyebrow,#why>h2','from-left');
- track('.reasons article','reason',.055);
- track('#reviews','expand');
- track('#faq>div:first-child','from-left');
- track('.questions details','answer',.013);
- track('footer>.wrap:first-child>div','arrive',.06);
- track('.map-area','map-reveal');
- track('.footer-base','arrive');
-
- // Draw a shallow stream of air across the space between sections.
- const ns='http://www.w3.org/2000/svg';
- for(const section of document.querySelectorAll('#about,#why,#contact')){
-  const air=document.createElementNS(ns,'svg');
-  air.setAttribute('viewBox','0 0 1200 100');
-  air.setAttribute('preserveAspectRatio','none');
-  air.setAttribute('aria-hidden','true');
-  air.classList.add('air-lines');
-  for(let i=0;i<8;i++){
-   const line=document.createElementNS(ns,'path');
-   line.setAttribute('d',`M0 ${18+i*8} C320 ${118-i*10} 420 ${-64+i*15} 690 ${45+i*4} S1000 ${88-i*12} 1200 ${26+i*6}`);
-   line.setAttribute('pathLength','100');
-   air.append(line)
+// Replay the same soft entrance after a section has fully left the screen.
+if ('IntersectionObserver' in window) {
+ const sections=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting,intersectionRatio} of entries){
+   if(!isIntersecting)target.classList.remove('in-view');
+   else if(intersectionRatio>=.07)target.classList.add('in-view');
   }
-  section.append(air);
-  tracks.push({el:air,air:true})
- }
- const hero=$('.cycle-pin');
- const breeze=$('#about .air-lines').cloneNode(true);
- hero.append(breeze);
- const root=document.documentElement;
- let height,limit,heroEnd,frame=0;
- function measure(){
-  height=innerHeight;
-  limit=Math.max(0,root.scrollHeight-height);
-  heroEnd=$('.cycle-story').offsetHeight-hero.offsetHeight;
-  for(const node of tracks){
-   node.last=null;
-   const el=node.el;
-   if(node.air){
-    node.top=el.parentElement.getBoundingClientRect().top+scrollY;
-    node.size=0;
-   }else{
-    let y=0;
-    for(let p=el;p;p=p.offsetParent)y+=p.offsetTop;
-    node.top=y;
-    node.size=el.offsetHeight
-   }
-  }
-  schedule()
- }
- const clamp=x=>Math.min(1,Math.max(0,x));
- const ease=x=>x*x*(3-2*x);
- function paint(){
-  frame=0;
-  if(reduced.matches)return;
-  const y=Math.min(limit,Math.max(0,scrollY));
-  if(y<=heroEnd+height){
-   breeze.style.setProperty('--travel',(y/height).toFixed(4))
-  }
-  const depart=ease(clamp((y-heroEnd)/height)).toFixed(3);
-  if(hero.style.getPropertyValue('--depart')!==depart)hero.style.setProperty('--depart',depart);
-  for(const node of tracks){
-   const {el,top,size,air}=node;
-   const progress=clamp((y+height-top)/(height+size));
-   if(progress===node.last)continue;
-   node.last=progress;
-   if(air||el.id==='reviews')el.style.setProperty('--travel',progress.toFixed(4));
-   if(air)continue;
-   // Finish entrances by the bottom of the document, even on short screens.
-   const delay=stacked.matches?0:node.delay*height;
-   const start=top-height+delay;
-   const span=Math.min(height*.34,135+size*.36);
-   const enter=1-ease(clamp((y-start)/Math.max(1,Math.min(span,limit-start))));
-   const exit=1-ease(clamp((top+size-y-height*.06)/(span*.76)));
-   el.style.setProperty('--edge',Math.max(enter,exit).toFixed(4));
-   el.style.setProperty('--shift',(enter-exit).toFixed(4))
-  }
- }
- function schedule(){if(!frame)frame=requestAnimationFrame(paint)}
- window.addEventListener('scroll',schedule,{passive:true});
- window.addEventListener('resize',measure);
- reduced.addEventListener('change',measure);
- new ResizeObserver(measure).observe(document.body);
- document.fonts.ready.then(measure);
- measure()
-})();
+ },{threshold:[0,.07],rootMargin:'-50px 0px 0px'});
+ document.querySelectorAll('.story > *, #why, #reviews, #faq, footer > .wrap').forEach(section=>{
+  section.classList.add('reveal');
+  sections.observe(section);
+ });
+}
