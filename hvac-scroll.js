@@ -1,7 +1,7 @@
 // Photo coordinates are shared by the WebGL stage and the detail compositor.
 (()=>{
  'use strict';
- const sceneRoot=new URL('scenes/',document.currentScript.src);
+ const sceneRoot=new URL('.',document.currentScript.src);
  const find=s=>document.querySelector(s);
  const story=find('.cycle-story'),pin=find('.cycle-pin'),frame=find('.equipment');
  const viewport=find('.viewport'),caption=find('.caption');
@@ -227,46 +227,129 @@
  }
 
  let current=0,target=0,position=0,active=true,top=0,range=0,raf=0,last=0;
- // Keep the poster steady while the browser decodes the first frame.
- let film;
- function stopFilm(){
-  if(!film)return;
-  film.pause();
-  film.remove();
-  film.removeAttribute('src');
-  film.load();
-  film=null;
+ // Reuse the neighboring players. Only the active clip and a brief crossfade play.
+ const players=new Map();
+ let film=null,previous=null,fade=null,waitForFrame=0,warmTimer=0;
+ const enabled=()=>!reduce.matches&&!navigator.connection?.saveData;
+ const visible=()=>active&&!document.hidden&&!modal.open&&!picker.open;
+ function release(i,clip){
+  players.delete(i);
+  clip.pause();
+  clip.remove();
+  clip.removeAttribute('src');
+  clip.load()
+ }
+ function prune(){
+  for(const [i,clip] of players){
+   if(clip!==previous&&clip!==film&&(!enabled()||(i!==target&&Math.abs(i-current)>1)))release(i,clip)
+  }
+ }
+ function player(i){
+  if(players.has(i))return players.get(i);
+  const clip=document.createElement('video');
+  clip.muted=clip.defaultMuted=clip.loop=clip.playsInline=true;
+  clip.setAttribute('muted','');
+  clip.disablePictureInPicture=true;
+  clip.preload='auto';
+  clip.src=repairs[i].dataset.video;
+  players.set(i,clip);
+  return clip
+ }
+ function prepareNeighbors(){
+  if(!visible()||!enabled()||!film||film.readyState<3)return;
+  for(const i of [current+1,current-1]){
+   if(repairs[i]?.dataset.video)player(i)
+  }
+ }
+ function retire(el){
+  if(el instanceof HTMLVideoElement){
+   el.onplaying=el.onerror=el.ontimeupdate=null;
+   el.pause()
+  }
+  el.remove();
+  el.className='';
+  el.removeAttribute('style')
+ }
+ function finishFade(){
+  clearTimeout(waitForFrame);
+  fade?.cancel();
+  fade=null;
+  if(previous)retire(previous);
+  previous=null;
+  prune()
+ }
+ function dissolve(){
+  clearTimeout(waitForFrame);
+  if(!previous||fade)return;
+  fade=previous.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in-out'});
+  fade.onfinish=finishFade
+ }
+ function switchScene(useFade){
+  finishFade();
+  clearTimeout(warmTimer);
+  if(useFade){
+   previous=film?.classList.contains('playing')?film:image.cloneNode();
+   if(previous===film){
+    previous.onplaying=previous.onerror=previous.ontimeupdate=null;
+    film=null
+   }
+   previous.className='outgoing';
+   previous.style.cssText=frame.style.cssText;
+   previous.style.position='absolute';
+   // A state-preserving move keeps the decoder running through the transition.
+   if(viewport.moveBefore&&previous.isConnected)viewport.moveBefore(previous,null);
+   else{
+    viewport.append(previous);
+    if(previous instanceof HTMLVideoElement&&visible())previous.play().catch(()=>{})
+   }
+   // A slow or blocked connection must still show the selected service promptly.
+   waitForFrame=setTimeout(dissolve,300)
+  }
+  if(film)retire(film);
+  film=null
  }
  function syncFilm(){
-  const src=repairs[current].dataset.video;
-  if(!src||reduce.matches||navigator.connection?.saveData){stopFilm();return}
-  if(!active||document.hidden||modal.open||picker.open){film?.pause();return}
+  if(!enabled()||!repairs[current].dataset.video){
+   switchScene(false);
+   prune();
+   return
+  }
+  if(!visible()){
+   film?.pause();
+   finishFade();
+   return
+  }
   if(!film){
-   const clip=document.createElement('video');
+   const clip=player(current);
    film=clip;
-   clip.muted=clip.defaultMuted=clip.loop=clip.playsInline=true;
    canvas.hidden=true;
    c.clearRect(0,0,W,H);
    frame.style.transform='none';
    const reveal=()=>{
-    if(clip===film&&clip.readyState>=2)clip.classList.add('playing')
+    if(clip!==film||clip.readyState<2)return;
+    clip.ontimeupdate=null;
+    clip.classList.add('playing');
+    dissolve();
+    clearTimeout(warmTimer);
+    warmTimer=setTimeout(prepareNeighbors,200)
    };
    clip.onplaying=()=>{
     if(clip.requestVideoFrameCallback)clip.requestVideoFrameCallback(reveal);
     else reveal()
    };
+   clip.ontimeupdate=()=>{if(clip.currentTime>0)reveal()};
    clip.onerror=()=>{
     if(clip!==film)return;
-    stopFilm();play()
+    film=null;
+    release(current,clip);
+    dissolve();play()
    };
-   clip.setAttribute('muted','');
-   clip.disablePictureInPicture=true;
-   clip.src=src;
-   frame.append(clip)
+   frame.append(clip);
+   prune()
   }
   const clip=film;
-  if(clip.paused)clip.play().catch(()=>{
-   if(clip===film&&active&&!document.hidden&&!modal.open&&!picker.open){stopFilm();play()}
+  if(clip.paused)clip.play().catch(error=>{
+   if(clip===film&&visible()&&error.name!=='AbortError')clip.onerror?.()
   })
  }
  const choices=repairs.map((option,i)=>{
@@ -291,30 +374,20 @@
  }
  function show(i){
   const next=load(i);
-  if(!next.complete&&i!==current){
+  if(!next.complete&&i!==current&&!players.get(i)?.readyState){
+   if(enabled()&&visible()&&repairs[i].dataset.video){prune();player(i)}
    book.disabled=true;
    next.onload=next.onerror=()=>{if(i===target)show(i)};return;
   }
   book.disabled=false;
   // A missing photo must never prevent booking the selected service.
-  frame.hidden=next.complete&&!next.naturalWidth;
+  frame.hidden=next.complete&&!next.naturalWidth&&!enabled();
   if(!next.complete)next.onload=next.onerror=()=>{if(i===target)show(i)};
   if(i!==current){
    canvas.hidden=true;c.clearRect(0,0,W,H);
-   if(!reduce.matches&&image.naturalWidth&&next.naturalWidth){
-    viewport.querySelector('.outgoing')?.remove();
-    const previous=film?.classList.contains('playing')?film:image.cloneNode();
-    if(previous===film){
-     previous.pause();
-     previous.onerror=previous.onplaying=null;
-     film=null
-    }
-    previous.className='outgoing';
-    previous.style.cssText=frame.style.cssText;
-    previous.style.position='absolute';
-    viewport.append(previous);
-    const dissolve=previous.animate([{opacity:1},{opacity:0}],{duration:400,easing:'cubic-bezier(.32,0,.22,1)'});
-    dissolve.onfinish=()=>previous.remove();
+   const useFade=!reduce.matches&&image.naturalWidth&&next.naturalWidth;
+   switchScene(useFade);
+   if(useFade){
     [...caption.children].forEach((line,n)=>{
      line.getAnimations().forEach(a=>a.cancel());
      line.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],
@@ -322,7 +395,6 @@
     });
    }
    frame.style.transform='none';
-   stopFilm();
    image.replaceWith(next);image=next;current=i;
    const [, ,a,b,copy]=chapters[i];
    const em=document.createElement('em');em.textContent=b;
@@ -334,7 +406,7 @@
   book.querySelector('span').textContent=labels[i];
   place();load((i+1)%count);
   if(i>0)load(i-1);
-  last=0;syncFilm();play();
+  last=0;syncFilm();prune();play();
  }
  function go(i){
   i=(i+count)%count;

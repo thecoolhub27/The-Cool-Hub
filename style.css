@@ -53,7 +53,7 @@ nav a{position:relative;padding-block:11px;color:var(--ink)}
 nav a:after{content:"";position:absolute;bottom:2px;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;background:var(--blue);transition:transform .35s}
 nav a:hover,nav a.active{color:var(--blue)}
 nav .active:after,nav a:hover:after{transform:scaleX(1)}
-.text-link i,.map-heading i{rotate:-45deg}
+.text-link i{rotate:-45deg}
 .menu{display:none}
 .sky :focus-visible,.cycle-pin :focus-visible{outline-color:var(--blue)}
 /* Each scene and its overlays share a single camera frame. */
@@ -154,22 +154,31 @@ details a{text-decoration:underline;color:var(--blue)}
 footer{color:var(--ink);padding:clamp(48px,5vw,92px) 0 26px;background:radial-gradient(ellipse 80% 90% at 85% 100%,#c6e5fa,transparent),var(--mist)}
 footer p,.footer-base{color:#37516a}
 footer :focus-visible{outline-color:var(--blue)}
-footer .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px}
 footer a{gap:10px;font-size:14px}
-footer a:hover,footer .owner strong,.channel i,.to-top,.map-heading{color:var(--blue)}
-footer .owner{margin:24px 0 12px}
-.channels{display:flex;gap:14px;flex-wrap:wrap}
-.channel{min-height:52px;padding:0 22px;justify-content:center;gap:10px;border-radius:40px;font-weight:800;transition:background .25s,transform .25s}
+footer a:hover,.to-top,.location i,.location a{color:var(--blue)}
+.contact-layout{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6vw}
+.contact-copy p{max-width:46ch;margin:20px 0 28px;line-height:1.7}
+.contact-copy h2 span{white-space:nowrap}
+.channels{display:flex;gap:12px;flex-wrap:wrap}
+.channel{min-height:52px;padding:0 21px;justify-content:center;border-radius:40px;font-weight:800;transition:background .25s,transform .25s}
 .channel:first-child{background:var(--blue);color:white}
-.channel:first-child:hover{background:#164c75;color:white}
-.channel:first-child i{color:inherit}
-.channel:last-child{border:1px solid #a6c5e285}
-.channel:hover{transform:translateY(-2px);background:#ffffff15}
-
-.channel:focus-visible{outline-offset:4px}
-footer .map-area{margin-top:32px;gap:14px}
-.map-area iframe{height:185px;width:100%;border:0;border-radius:16px;background:#d6e4ef}
-.footer-base{font-size:15px;border-top:1px solid var(--line);margin-top:42px;padding-top:22px}
+.channel:first-child:hover{background:#164c75}
+.channel:last-child{border:1px solid #79a7c9;background:#ffffff80}
+.channel:last-child:hover{background:white}
+.channel:hover{transform:translateY(-2px)}
+.location{background:#ffffffbf;border-radius:26px;border:1px solid #fff;box-shadow:0 22px 56px -32px #234c714a;padding:clamp(18px,2vw,28px)}
+.owner,address{display:flex;align-items:flex-start;gap:16px}
+.owner{align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px}
+.owner>i{display:grid;place-items:center;background:#e1f3ff;border-radius:50%;width:42px;height:42px}
+.owner strong{display:block;font-size:18px;letter-spacing:-.025em}
+.owner span{font-size:14px;color:#46607a}
+address{font-style:normal;margin:18px 0 16px;font-size:15px;line-height:1.55}
+address>i{margin:3px 11px 0}
+.location a{gap:6px;width:fit-content;margin-top:8px;font-weight:800}
+.location a:hover{text-decoration:underline;text-underline-offset:4px}
+.location a i{rotate:-45deg}
+.location iframe{display:block;height:175px;width:100%;border:0;border-radius:15px;background:#d6e4ef}
+.footer-base{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;font-size:15px;border-top:1px solid var(--line);margin-top:48px;padding-top:22px}
 .footer-links{display:flex;gap:24px;flex-wrap:wrap}
 .footer-base a{min-height:42px}
 .to-top i{rotate:-90deg}
@@ -211,7 +220,8 @@ form .submit:hover{background:var(--ink)}
  .reasons{margin-top:34px}
  .reasons article{padding-top:26px}
  .reasons h3{margin-top:18px}
- footer .wrap{flex-direction:column;align-items:flex-start}
+ .contact-layout{grid-template-columns:1fr;gap:32px}
+ .footer-base{flex-direction:column;align-items:flex-start;gap:10px}
  .footer-links{order:-1;gap:4px 18px}
  .footer-base small{order:1}
 }
@@ -242,6 +252,11 @@ form .submit:hover{background:var(--ink)}
  .eyebrow{font-size:10px;gap:9px}
  .feedback .btn{padding:15px;font-size:14px;gap:9px}
  .channels{width:100%;gap:10px}
+ .contact-copy h2{font-size:clamp(32px,9vw,42px)}
+ .contact-copy p{margin:14px 0 22px}
+ address{gap:10px;font-size:14px}
+ address>i{margin-inline:0}
+ .location iframe{height:152px}
  .channel{font-size:13px;gap:6px;padding-inline:12px;flex:1 0 auto}
  #reviews:before{right:-18%;top:65%}
  .footer-base{margin-top:26px}
