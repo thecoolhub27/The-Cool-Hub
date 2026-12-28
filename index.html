@@ -45,10 +45,10 @@
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="brand.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script defer src="three.min.js"></script>
 <script defer src="app.js"></script>
-<script defer src="hvac-scroll.js"></script>
+<script defer src="hvac-scroll.js?v=3"></script>
 </head>
 <body id="home">
 <a class="skip" href="#about">Skip repair scenes</a>
@@ -165,18 +165,18 @@
 </div>
 <label>Full address<textarea name="address" rows="2" autocomplete="street-address" maxlength="400" placeholder="Flat, building, street, area, city and PIN code" required></textarea></label>
 <label>AC problem<select id="item" aria-describedby="selected-summary" name="problem" required><option value="" disabled selected>Select your AC problem</option>
-<option data-video="scenes/airflow.mp4" data-summary="Checks for blocked filters, coils and blower faults.">Cooling &amp; Airflow</option>
-<option data-video="scenes/cooling.mp4" data-summary="The AC runs but the room stays warm.">Not cooling</option>
-<option data-video="scenes/filter.mp4" data-summary="Very little air comes out of the vent.">Weak airflow</option>
-<option data-video="scenes/pressure.mp4" data-summary="Refrigerant leak repair and refilling when needed.">Gas Repair</option>
-<option data-video="scenes/condenser.mp4" data-summary="Fan, compressor and electrical fault diagnosis.">Outdoor Unit Repair</option>
-<option data-video="scenes/drain.mp4" data-summary="Water drips from the indoor unit.">Water leakage</option>
-<option data-video="scenes/fault.mp4" data-summary="A fault code appears on the AC.">Error code on display</option>
-<option data-video="scenes/power.mp4" data-summary="The unit stops before the room cools.">AC keeps switching off</option>
-<option data-video="scenes/noise.mp4" data-summary="You hear rattling, buzzing or grinding.">Unusual noise</option>
-<option data-video="scenes/start.mp4" data-summary="The AC doesn’t respond when switched on.">AC won’t start</option>
-<option data-video="scenes/ice.mp4" data-summary="Frost forms on the vents, coils or pipes.">Ice buildup</option>
-<option data-video="scenes/inspection.mp4" data-summary="Describe any other issue with your AC.">Other AC problem</option></select></label>
+<option data-video="scenes/airflow.mp4?v=c620ea589e" data-summary="Checks for blocked filters, coils and blower faults.">Cooling &amp; Airflow</option>
+<option data-video="scenes/cooling.mp4?v=05f09a0ce0" data-summary="The AC runs but the room stays warm.">Not cooling</option>
+<option data-video="scenes/filter.mp4?v=8e72cb4aa4" data-summary="Very little air comes out of the vent.">Weak airflow</option>
+<option data-video="scenes/pressure.mp4?v=c25314aac1" data-summary="Refrigerant leak repair and refilling when needed.">Gas Repair</option>
+<option data-video="scenes/condenser.mp4?v=99a3985398" data-summary="Fan, compressor and electrical fault diagnosis.">Outdoor Unit Repair</option>
+<option data-video="scenes/drain.mp4?v=9bbb2882c3" data-summary="Water drips from the indoor unit.">Water leakage</option>
+<option data-video="scenes/fault.mp4?v=517e6bf6a7" data-summary="A fault code appears on the AC.">Error code on display</option>
+<option data-video="scenes/power.mp4?v=4541056147" data-summary="The unit stops before the room cools.">AC keeps switching off</option>
+<option data-video="scenes/noise.mp4?v=555ab984d6" data-summary="You hear rattling, buzzing or grinding.">Unusual noise</option>
+<option data-video="scenes/start.mp4?v=62b5180221" data-summary="The AC doesn’t respond when switched on.">AC won’t start</option>
+<option data-video="scenes/ice.mp4?v=77c9437b1e" data-summary="Frost forms on the vents, coils or pipes.">Ice buildup</option>
+<option data-video="scenes/inspection.mp4?v=ee6dde3790" data-summary="Describe any other issue with your AC.">Other AC problem</option></select></label>
 <label id="extra" hidden>Describe the problem<textarea name="description" rows="2" maxlength="250" disabled></textarea></label>
 <p>Your details open in WhatsApp for review. Tap Send to share them with The Cool Hub. We’ll reply to confirm your visit.</p>
 <button type="submit" class="btn submit">Continue to WhatsApp <span>+91 9930781174</span></button>
@@ -187,4 +187,3 @@
  <div class="choices"></div>
 </dialog>
 </body></html>
-

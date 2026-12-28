@@ -64,9 +64,9 @@ nav .active:after,nav a:hover:after{transform:scaleX(1)}
 .equipment{inset:0 auto auto 0;isolation:isolate}
 .equipment canvas[hidden],.equipment[hidden]{display:none}
 .scene-book:disabled{opacity:.65;cursor:progress}
-.equipment video{opacity:0;transition:opacity .55s ease-in-out}
+.equipment video{opacity:0;transition:opacity .18s ease-out}
 .equipment video.playing{opacity:1}
-.equipment :is(img,video){object-fit:cover;object-position:95% top}
+.equipment :is(img,video),.viewport>.outgoing{object-fit:cover;object-position:95% top}
 .cycle-pin:before{content:"";position:absolute;inset:0;z-index:-1;background:
  linear-gradient(0deg,var(--mist),#eef8ff66 19%,transparent 50%),
  linear-gradient(90deg,#f6fbfffa,#f4faffed 26%,#f4faffb8 42%,transparent 69%)}

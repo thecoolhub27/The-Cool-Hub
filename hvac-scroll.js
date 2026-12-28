@@ -32,7 +32,9 @@
   if(!photos[i]){
    const img=new Image(W,H);
    img.alt='';
-   img.src=new URL(chapters[i][0]+'.jpg',sceneRoot).href;
+   const url=new URL(chapters[i][0]+'.jpg',sceneRoot);
+   if(chapters[i][0]==='condenser')url.search='v=1998f5a51e';
+   img.src=url.href;
    photos[i]=img;
   }
   return photos[i]
@@ -225,7 +227,7 @@
  }
 
  let current=0,target=0,position=0,active=true,top=0,range=0,raf=0,last=0;
- // Each option can supply a local film. Keep the image and effects until playback starts.
+ // Keep the poster steady while the browser decodes the first frame.
  let film;
  function stopFilm(){
   if(!film)return;
@@ -243,12 +245,15 @@
    const clip=document.createElement('video');
    film=clip;
    clip.muted=clip.defaultMuted=clip.loop=clip.playsInline=true;
+   canvas.hidden=true;
+   c.clearRect(0,0,W,H);
+   frame.style.transform='none';
+   const reveal=()=>{
+    if(clip===film&&clip.readyState>=2)clip.classList.add('playing')
+   };
    clip.onplaying=()=>{
-    if(clip!==film)return;
-    clip.classList.add('playing');
-    frame.style.transform='none';
-    canvas.hidden=true;
-    c.clearRect(0,0,W,H);
+    if(clip.requestVideoFrameCallback)clip.requestVideoFrameCallback(reveal);
+    else reveal()
    };
    clip.onerror=()=>{
     if(clip!==film)return;
@@ -299,12 +304,16 @@
    if(!reduce.matches&&image.naturalWidth&&next.naturalWidth){
     viewport.querySelector('.outgoing')?.remove();
     const previous=film?.classList.contains('playing')?film:image.cloneNode();
-    if(previous===film){film.pause();film=null}
+    if(previous===film){
+     previous.pause();
+     previous.onerror=previous.onplaying=null;
+     film=null
+    }
     previous.className='outgoing';
     previous.style.cssText=frame.style.cssText;
     previous.style.position='absolute';
     viewport.append(previous);
-    const dissolve=previous.animate([{opacity:1},{opacity:0}],{duration:720,easing:'cubic-bezier(.32,0,.22,1)'});
+    const dissolve=previous.animate([{opacity:1},{opacity:0}],{duration:400,easing:'cubic-bezier(.32,0,.22,1)'});
     dissolve.onfinish=()=>previous.remove();
     [...caption.children].forEach((line,n)=>{
      line.getAnimations().forEach(a=>a.cancel());
@@ -360,7 +369,7 @@
   place();sync()
  }
  function play(){
-  if(!raf&&active&&!document.hidden&&!(modal.open||picker.open))raf=requestAnimationFrame(draw)
+  if(!film&&!raf&&active&&!document.hidden&&!(modal.open||picker.open))raf=requestAnimationFrame(draw)
  }
  function draw(now){
   raf=0;
@@ -368,7 +377,7 @@
   if(reduce.matches){
    frame.style.transform='none';canvas.hidden=true;c.clearRect(0,0,W,H);return
   }
-  if(film?.classList.contains('playing')||!image.naturalWidth)return;
+  if(film||!image.naturalWidth)return;
   if(now-last>=30){
    last=now;
    const t=now/1000+position*.32;
