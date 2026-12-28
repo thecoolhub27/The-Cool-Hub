@@ -64,12 +64,13 @@ nav .active:after,nav a:hover:after{transform:scaleX(1)}
 .equipment{inset:0 auto auto 0;isolation:isolate}
 .equipment canvas[hidden],.equipment[hidden]{display:none}
 .scene-book:disabled{opacity:.65;cursor:progress}
-.equipment video{opacity:0;transition:opacity .18s ease-out}
+.equipment video{opacity:0;transition:opacity .36s ease-in-out}
 .equipment video.playing{opacity:1}
+.viewport:has(>.outgoing) .equipment video.playing{transition:none}
 .equipment :is(img,video),.viewport>.outgoing{object-fit:cover;object-position:95% top}
 .cycle-pin:before{content:"";position:absolute;inset:0;z-index:-1;background:
- linear-gradient(0deg,var(--mist),#eef8ff4d 19%,transparent 50%),
- linear-gradient(90deg,#f6fbffee,#f4faffd9 26%,#f4faff98 42%,transparent 69%)}
+ linear-gradient(0deg,var(--mist),#eef8ff38 19%,transparent 50%),
+ linear-gradient(90deg,#f6fbffe3,#f4faffc7 26%,#f4faff80 42%,transparent 69%)}
 .scene-layout{height:100%;display:grid;grid-template-columns:minmax(0,1fr);padding-block:clamp(22px,5vh,62px)}
 .cycle-copy{align-self:center}
 .cycle-copy .eyebrow{color:var(--blue);margin-bottom:clamp(16px,3.6vh,40px)}
@@ -227,7 +228,7 @@ form .submit:hover{background:var(--ink)}
 }
 @media(max-aspect-ratio: 6/5) and (min-height:520px),(max-width:640px) and (min-height:450px){
  .cycle-pin:before{background:none}
- .viewport:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,var(--mist),#90adc273 19%,transparent 55%)}
+ .viewport:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,var(--mist),#90adc25c 19%,transparent 55%)}
  .scene-layout{align-content:end;grid-template-rows:auto;padding-block:0 8svh}
  .cycle-copy{padding:0}
  h1{font-size:min(14vw,7.6svh)}
@@ -282,7 +283,7 @@ form .submit:hover{background:var(--ink)}
  :root{--header:52px}
  .scene-layout{gap:6px;padding-block:10px}
  .viewport{top:calc(var(--header)*.25);height:calc(100% - var(--header)*.25)}
- .cycle-pin:before{background:linear-gradient(90deg,#f7fcffed,#f4faffc7 38%,transparent 75%)}
+ .cycle-pin:before{background:linear-gradient(90deg,#f7fcffe0,#f4faffb0 38%,transparent 75%)}
  .cycle-copy{padding:0}
  .cycle-copy .eyebrow{display:none}
  .service-actions{gap:14px;margin-top:8px}

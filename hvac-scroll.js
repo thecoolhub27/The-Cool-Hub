@@ -296,6 +296,7 @@
  }
  function finishFade(){
   clearTimeout(waitForFrame);
+  if(fade)fade.onfinish=null;
   fade?.cancel();
   fade=null;
   if(previous)retire(previous);
@@ -305,12 +306,29 @@
  function dissolve(){
   clearTimeout(waitForFrame);
   if(!previous||fade)return;
-  fade=previous.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in-out'});
-  fade.onfinish=finishFade
+  fade=previous.animate([{opacity:1},{opacity:0}],{
+   duration:680,easing:'cubic-bezier(.37,0,.63,1)',fill:'forwards'
+  });
+  fade.onfinish=()=>{
+   finishFade();
+   if(target!==current)show(target)
+  }
  }
  function switchScene(useFade){
-  finishFade();
   clearTimeout(warmTimer);
+  // When scrolling past an unready clip, keep the last visible frame on top.
+  if(useFade&&previous&&!fade&&players.get(target)!==previous){
+   if(film)retire(film);
+   film=null;
+   return
+  }
+  const returning=useFade&&players.get(target)===previous?previous:null;
+  finishFade();
+  if(returning){
+   // A quick reversal reuses the already visible video without flashing its poster.
+   returning.className='playing';
+   useFade=false
+  }
   if(useFade){
    previous=film?.classList.contains('playing')?film:image.cloneNode();
    if(previous===film){
@@ -326,8 +344,8 @@
     viewport.append(previous);
     if(previous instanceof HTMLVideoElement&&visible())previous.play().catch(()=>{})
    }
-   // A slow or blocked connection must still show the selected service promptly.
-   waitForFrame=setTimeout(dissolve,300)
+   // Fall back to the matching photo if playback stalls.
+   waitForFrame=setTimeout(dissolve,enabled()?1100:0)
   }
   if(film)retire(film);
   film=null
@@ -402,6 +420,12 @@
  }
  function show(i){
   const next=load(i);
+  // Finish the current blend without cutting it off. Skip intermediate scroll targets.
+  if(fade&&visible()&&!reduce.matches&&i!==current){
+   fade.updatePlaybackRate(2);
+   if(enabled()&&repairs[i].dataset.video){prune();player(i)}
+   return
+  }
   if(!next.complete&&i!==current&&!players.get(i)?.readyState){
    if(enabled()&&visible()&&repairs[i].dataset.video){prune();player(i)}
    book.disabled=true;
@@ -413,7 +437,7 @@
   if(!next.complete)next.onload=next.onerror=()=>{if(i===target)show(i)};
   if(i!==current){
    canvas.hidden=true;c.clearRect(0,0,W,H);
-   const useFade=!reduce.matches&&image.naturalWidth&&next.naturalWidth;
+   const useFade=visible()&&!reduce.matches&&(previous||image.naturalWidth||film?.classList.contains('playing'));
    switchScene(useFade);
    if(useFade){
     [...caption.children].forEach((line,n)=>{
@@ -490,7 +514,10 @@
   }
   play()
  }
- function resume(){syncFilm();play()}
+ function resume(){
+  if(visible()&&target!==current)show(target);
+  syncFilm();play()
+ }
  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;resume()}).observe(pin);
  document.addEventListener('visibilitychange',resume);
  const dialogs=new MutationObserver(resume);
